@@ -2,13 +2,67 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FileCard } from '@instinct/files';
 import './fonts.css';
 import handImg from './photos/hand.png';
+import { Make } from './Try';
+import type { MadePiece } from './Try';
 import { Intro } from './Intro';
-import sweaterCream from './photos/sweater-cream.png';
-import sweaterPink from './photos/sweater-pink.png';
-import sweaterGreen from './photos/sweater-green.png';
-import sweaterBurgundy from './photos/sweater-burgundy.png';
-import sweaterCamel from './photos/sweater-camel.png';
-import sweaterCharcoal from './photos/sweater-charcoal.png';
+import sweaterCream from './photos/sweater-cream.webp';
+import sweaterPink from './photos/sweater-pink.webp';
+import sweaterGreen from './photos/sweater-green.webp';
+import sweaterBurgundy from './photos/sweater-burgundy.webp';
+import sweaterCamel from './photos/sweater-camel.webp';
+import sweaterCharcoal from './photos/sweater-charcoal.webp';
+import trousersCream from './photos/trousers-cream.webp';
+import trousersStone from './photos/trousers-stone.webp';
+import trousersOlive from './photos/trousers-olive.webp';
+import trousersNavy from './photos/trousers-navy.webp';
+import trousersBlack from './photos/trousers-black.webp';
+import trousersTaupe from './photos/trousers-taupe.webp';
+import denimbagDlight from './photos/denimbag-dlight.webp';
+import denimbagDblue from './photos/denimbag-dblue.webp';
+import denimbagDindigo from './photos/denimbag-dindigo.webp';
+import denimbagDblack from './photos/denimbag-dblack.webp';
+import denimbagDgrey from './photos/denimbag-dgrey.webp';
+import denimbagTurquoise from './photos/denimbag-turquoise.webp';
+import canvasCream from './photos/canvas-cream.webp';
+import canvasPink from './photos/canvas-pink.webp';
+import canvasGreen from './photos/canvas-green.webp';
+import canvasBurgundy from './photos/canvas-burgundy.webp';
+import canvasCamel from './photos/canvas-camel.webp';
+import canvasCharcoal from './photos/canvas-charcoal.webp';
+import canvasTurquoise from './photos/canvas-turquoise.webp';
+import jeansDlight from './photos/jeans-dlight.webp';
+import jeansDblue from './photos/jeans-dblue.webp';
+import jeansDindigo from './photos/jeans-dindigo.webp';
+import jeansDblack from './photos/jeans-dblack.webp';
+import jeansDgrey from './photos/jeans-dgrey.webp';
+import jeansTurquoise from './photos/jeans-turquoise.webp';
+import toteTurquoise from './photos/tote-turquoise.webp';
+import crossbodyTurquoise from './photos/crossbody-turquoise.webp';
+import smallTurquoise from './photos/small-turquoise.webp';
+import toteCream from './photos/tote-cream.webp';
+import totePink from './photos/tote-pink.webp';
+import toteGreen from './photos/tote-green.webp';
+import toteBurgundy from './photos/tote-burgundy.webp';
+import toteCamel from './photos/tote-camel.webp';
+import toteCharcoal from './photos/tote-charcoal.webp';
+import crossbodyCream from './photos/crossbody-cream.webp';
+import crossbodyPink from './photos/crossbody-pink.webp';
+import crossbodyGreen from './photos/crossbody-green.webp';
+import crossbodyBurgundy from './photos/crossbody-burgundy.webp';
+import crossbodyCamel from './photos/crossbody-camel.webp';
+import crossbodyCharcoal from './photos/crossbody-charcoal.webp';
+import smallCream from './photos/small-cream.webp';
+import smallPink from './photos/small-pink.webp';
+import smallGreen from './photos/small-green.webp';
+import smallBurgundy from './photos/small-burgundy.webp';
+import smallCamel from './photos/small-camel.webp';
+import smallCharcoal from './photos/small-charcoal.webp';
+import pantsCream from './photos/pants-cream.webp';
+import pantsPink from './photos/pants-pink.webp';
+import pantsGreen from './photos/pants-green.webp';
+import pantsBurgundy from './photos/pants-burgundy.webp';
+import pantsCamel from './photos/pants-camel.webp';
+import pantsCharcoal from './photos/pants-charcoal.webp';
 
 const COLORS = [
     { id: 'cream', name: 'Cream', hex: '#EFE6D2' },
@@ -37,6 +91,9 @@ const SIZES = [
     { id: 'large', name: 'Large', scale: 1.35 },
     { id: 'full', name: 'Full', scale: 1.7 },
 ];
+// "Draw it": the drawing itself is the design, so it lands centred on the piece at a fixed generous size (no picker).
+const DRAW_PLACE = 'chest';
+const DRAW_SIZE = 'large';
 const sizeById = (id: string) => SIZES.find(z => z.id === id) || SIZES[1];
 const colorById = (id: string) => COLORS.find(c => c.id === id) || COLORS[0];
 const flowerById = (id: string) => FLOWERS.find(f => f.id === id) || FLOWERS[0];
@@ -114,6 +171,8 @@ const THREADS = [
     { id: 'gold', name: 'Gold', hex: '#E9C46A' },
     { id: 'sky', name: 'Sky', hex: '#7FA8C9' },
     { id: 'lilac', name: 'Lilac', hex: '#9B7FB8' },
+    { id: 'white', name: 'White', hex: '#FFFFFF' },
+    { id: 'black', name: 'Black', hex: '#1E1B1F' },
 ];
 function styleDash(styleId: string): string {
     return (STITCH_STYLES.find(s => s.id === styleId) || STITCH_STYLES[0]).dash;
@@ -131,8 +190,33 @@ function ensureAudio() {
         if (actx.state === 'suspended') actx.resume();
     } catch (e) { /* no audio */ }
 }
+// unlock audio on the first touch anywhere (in-app browsers keep it suspended otherwise)
+function unlockAudio() {
+    ensureAudio();
+    try {
+        if (actx) { const b = actx.createBuffer(1, 1, 22050), s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(0); }
+    } catch (e) { /* ignore */ }
+}
+if (typeof document !== 'undefined') {
+    ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true, capture: true }));
+}
+let wavUrl = '';
+function fallbackClick() {
+    try {
+        if (!wavUrl) {
+            const sr = 8000, n = 400, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+            const w = (o: number, t: string) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+            w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+            v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+            for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2) * 14000, true);
+            wavUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+        }
+        const a = new Audio(wavUrl); a.volume = 0.6; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { });
+    } catch (e) { /* ignore */ }
+}
 function stitchClick() {
-    if (!actx) return;
+    if (!actx) ensureAudio();
+    if (!actx || actx.state !== 'running') { if (actx) actx.resume && actx.resume(); fallbackClick(); return; }
     try {
         const dur = 0.05, sr = actx.sampleRate;
         const buf = actx.createBuffer(1, Math.floor(sr * dur), sr);
@@ -198,9 +282,33 @@ function HangerArt({ className, felt = '#E8736A' }: { className?: string; felt?:
     );
 }
 
+// Felt bag holder in the same style as the hanger: a stitched felt name bar on a wall nail, with a felt hook the bag hangs from.
+function HookArt({ className, felt = '#E8736A' }: { className?: string; felt?: string }) {
+    const st = felt.toUpperCase() === '#EFE6D2' ? '#3A2E35' : '#FAF5EC';
+    return (
+        <svg className={className} viewBox="0 0 400 300" role="img" aria-label="Felt bag hook">
+            <defs>
+                <linearGradient id="rwmetalk" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#c7ccd2" />
+                    <stop offset="50%" stopColor="#8f959c" />
+                    <stop offset="100%" stopColor="#b9bfc6" />
+                </linearGradient>
+            </defs>
+            <path d="M200,100 C199,80 201,64 211,56 C221,48 235,51 236,63 C237,72 231,78 222,77" fill="none" stroke="url(#rwmetalk)" strokeWidth={7} strokeLinecap="round" />
+            <g filter="url(#rwfelt)">
+                <rect x="0" y="0" width="400" height="300" fill="none" />
+                <path d="M76,132 L324,132" fill="none" stroke={felt} strokeWidth={58} strokeLinecap="round" />
+                <path d="M166,150 L166,214 C166,266 236,270 238,224" fill="none" stroke={felt} strokeWidth={20} strokeLinecap="round" />
+            </g>
+            <path d="M84,110 L316,110 M84,154 L316,154" fill="none" stroke={st} strokeWidth={2.2} strokeLinecap="round" strokeDasharray="0.1 8" />
+            <path d="M166,158 L166,214 C166,252 226,256 229,224" fill="none" stroke={st} strokeWidth={2} strokeLinecap="round" strokeDasharray="0.1 7" />
+        </svg>
+    );
+}
+
 // ---------- engrave ----------
 const LAYERS = ['rim', 'char', 'burn', 'glow'] as const;
-function Engrave({ name, onName, onContinue, felt = '#E8736A', darkThread = false }: { name: string; onName: (s: string) => void; onContinue: () => void; felt?: string; darkThread?: boolean }) {
+function Engrave({ name, onName, onContinue, felt = '#E8736A', darkThread = false, holder = false }: { name: string; onName: (s: string) => void; onContinue: () => void; felt?: string; darkThread?: boolean; holder?: boolean }) {
     const stageRef = useRef<HTMLDivElement>(null);
     const nameRef = useRef<HTMLDivElement>(null);
     const rimRef = useRef<HTMLDivElement>(null);
@@ -326,8 +434,8 @@ function Engrave({ name, onName, onContinue, felt = '#E8736A', darkThread = fals
     const goContinue = () => { if (name.trim().length >= 2) { hangSound(); onContinue(); } };
 
     return <div className="rw-engrcol">
-        <div className="rw-stage rw-hangin" ref={stageRef} style={{ ['--thrc' as any]: darkThread ? '#3A2E35' : '#F8F1E4' }}>
-        <HangerArt className="rw-hangerart" felt={felt} />
+        <div className={'rw-stage rw-hangin' + (holder ? ' rw-holder' : '')} ref={stageRef} style={{ ['--thrc' as any]: darkThread ? '#3A2E35' : '#F8F1E4' }}>
+        {holder ? <HookArt className="rw-hangerart" felt={felt} /> : <HangerArt className="rw-hangerart" felt={felt} />}
         <div className="rw-name" ref={nameRef} style={{ direction: isAr ? 'rtl' : 'ltr' }}>
             <div className="rw-stack">
                 <div className="rw-lay rw-rim" ref={rimRef}>{letters.map((c, i) => <span key={i}>{c}</span>)}</div>
@@ -375,12 +483,12 @@ function designSegments(d: Design): Seg[] {
     return d.segs || [];
 }
 function designLabel(d: Design): string {
-    return d.kind === 'flower' ? flowerById(d.flowerId).name.toLowerCase() : d.kind === 'drawn' ? 'drawing of your own' : d.kind === 'garment' ? 'drawing on the sweater' : 'drawing you uploaded';
+    return d.kind === 'flower' ? flowerById(d.flowerId).name.toLowerCase() : d.kind === 'drawn' ? 'drawing of your own' : d.kind === 'garment' ? 'drawing' : 'drawing you uploaded';
 }
-function DesignArt({ d }: { d: Design }) {
+function DesignArt({ d, item = 'sweater' }: { d: Design; item?: Item }) {
     const segs = designSegments(d);
     const dash = styleDash(d.styleId);
-    return <div className={'rw-flowerbox rw-place-' + d.placementId} style={{ '--sz': sizeById(d.sizeId).scale } as React.CSSProperties}>
+    return <div className={'rw-flowerbox rw-place-' + d.placementId} style={{ ...placeStyle(item, d.placementId), '--sz': sizeById(d.sizeId).scale } as React.CSSProperties}>
         <svg viewBox={d.kind === 'garment' ? '0 0 200 203' : '0 0 200 200'}>
             <g filter="url(#rwstitchfx)">
             {segs.map((s, i) => <path key={i} d={s.d} transform={s.tf} fill="none" stroke={s.stroke} strokeWidth={s.w} strokeLinecap="round" pathLength={1} strokeDasharray={dash || undefined} />)}
@@ -438,8 +546,10 @@ async function imageToStitches(file: File, threadId: string): Promise<Seg[]> {
 }
 
 // ---------- Your Area (notes 45, 46, 48) ----------
-function YourArea({ threadId, sizeId, placementId, sweaterHex, onThread, onSize, onPlacement, onStitch }: {
-    threadId: string; sizeId: string; placementId: string; sweaterHex: string;
+function YourArea({ item, kind, bagId, pantsId, colorId, palette, onKind, onBag, onPants, onColor, threadId, sizeId, placementId, sweaterHex, onThread, onSize, onPlacement, onStitch }: {
+    kind: Kind; bagId: Item; pantsId: Item; colorId: string; palette: { id: string; name: string; hex: string }[];
+    onKind: (k: Kind) => void; onBag: (b: Item) => void; onPants: (b: Item) => void; onColor: (c: string) => void;
+    item: Item; threadId: string; sizeId: string; placementId: string; sweaterHex: string;
     onThread: (v: string) => void; onSize: (v: string) => void; onPlacement: (v: string) => void;
     onStitch: (d: Design) => void;
 }) {
@@ -466,9 +576,9 @@ function YourArea({ threadId, sizeId, placementId, sweaterHex, onThread, onSize,
         return { x: (a.x + q.x + b.x) / 3, y: (a.y + q.y + b.y) / 3 };
     });
     const toD = (p: { x: number; y: number }[]) => p.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' ');
-    const addPoint = (e: React.PointerEvent) => {
+    const addXY = (cx: number, cy: number) => {
         const r = boxRef.current!.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width * 200, y = (e.clientY - r.top) / r.height * 200;
+        const x = (cx - r.left) / r.width * 200, y = (cy - r.top) / r.height * 200;
         if (x < -4 || y < -4 || x > 204 || y > 204) return;
         setPts(prev => {
             const l = prev[prev.length - 1];
@@ -476,6 +586,10 @@ function YourArea({ threadId, sizeId, placementId, sweaterHex, onThread, onSize,
             return [...prev, { x, y }];
         });
     };
+    const addPoint = (e: React.PointerEvent) => addXY(e.clientX, e.clientY);
+    const dBegin = (cx: number, cy: number) => { drawingRef.current = true; setCommitted(false); setPts([]); addXY(cx, cy); };
+    const dMove = (cx: number, cy: number) => { if (drawingRef.current) addXY(cx, cy); };
+    const dEnd = () => { drawingRef.current = false; };
 
     const gSmooth = smooth;
     const gRepaint = () => {
@@ -499,7 +613,40 @@ function YourArea({ threadId, sizeId, placementId, sweaterHex, onThread, onSize,
         const r = gPadRef.current!.getBoundingClientRect();
         return { x: (e.clientX - r.left) / r.width * 200, y: (e.clientY - r.top) / r.height * 203 };
     };
+    const gPointXY = (cx: number, cy: number) => {
+        const r = gPadRef.current!.getBoundingClientRect();
+        return { x: (cx - r.left) / r.width * 200, y: (cy - r.top) / r.height * 203 };
+    };
+    const gBeginXY = (cx: number, cy: number) => { const q = gPointXY(cx, cy); gCur.current = gOnGarment(q.x, q.y) ? [q] : []; gRepaint(); };
+    const gMoveXY = (cx: number, cy: number) => {
+        const cur = gCur.current; if (!cur) return;
+        const q = gPointXY(cx, cy); if (!gOnGarment(q.x, q.y)) return;
+        const l = cur[cur.length - 1]; if (l && Math.hypot(q.x - l.x, q.y - l.y) < 2.2) return;
+        cur.push(q); gRepaint();
+    };
+    const gEnd = () => { const c = gCur.current; gCur.current = null; if (c && c.length > 1) { gStrokes.current.push(gSmooth(c)); setGCount(gStrokes.current.length); } gRepaint(); };
+    const hnd = useRef<Record<string, (...a: number[]) => void>>({});
+    hnd.current = { dBegin, dMove, dEnd, gBeginXY, gMoveXY, gEnd };
+    useEffect(() => {
+        // Touch is handled with raw touch events: pointer events get cancelled the moment an in-app browser
+        // starts to pan the page, which left a dot instead of a line. Touch events keep arriving.
+        const stop = (ev: Event) => { if (ev.cancelable) ev.preventDefault(); };
+        const wire = (el: HTMLElement | null, b: string, m: string, e: string) => {
+            if (!el) return () => { /* none */ };
+            const ts = (ev: TouchEvent) => { stop(ev); const t = ev.changedTouches[0]; if (t) hnd.current[b](t.clientX, t.clientY); };
+            const tm = (ev: TouchEvent) => { stop(ev); for (let i = 0; i < ev.changedTouches.length; i++) { const t = ev.changedTouches[i]; hnd.current[m](t.clientX, t.clientY); } };
+            const te = (ev: TouchEvent) => { stop(ev); hnd.current[e](); };
+            el.addEventListener('touchstart', ts, { passive: false }); el.addEventListener('touchmove', tm, { passive: false });
+            el.addEventListener('touchend', te, { passive: false }); el.addEventListener('touchcancel', te, { passive: false });
+            el.addEventListener('contextmenu', stop);
+            return () => { el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('contextmenu', stop); };
+        };
+        const u1 = wire(boxRef.current, 'dBegin', 'dMove', 'dEnd');
+        const u2 = wire(gPadRef.current, 'gBeginXY', 'gMoveXY', 'gEnd');
+        return () => { u1(); u2(); };
+    }, [mode]);
     const gMove = (e: React.PointerEvent) => {
+        if (e.pointerType === 'touch') return;
         const cur = gCur.current; if (!cur) return;
         const evs = (e.nativeEvent as PointerEvent).getCoalescedEvents ? (e.nativeEvent as PointerEvent).getCoalescedEvents() : [];
         const list = evs.length ? evs : [e.nativeEvent as PointerEvent];
@@ -517,6 +664,10 @@ function YourArea({ threadId, sizeId, placementId, sweaterHex, onThread, onSize,
     const drawnD = pts.length > 1 ? toD(smooth(pts)) : '';
     const readyDraw = pts.length > 4;
     const readyUp = !!upSegs && upSegs.length > 0;
+    const pieceWord = item === 'sweater' ? 'sweater' : item === 'pants' || item === 'jeans' || item === 'trousers' ? 'pants' : 'bag';
+    const pieceName = item === 'sweater' ? 'Sweater' : item === 'pants' ? 'Knit pants' : item === 'jeans' ? 'Jeans' : item === 'trousers' ? 'Cloth trousers' : item === 'denimbag' ? 'Denim bag' : item === 'tote' ? 'Knit tote' : item === 'crossbody' ? 'Knit crossbody' : item === 'small' ? 'Small knit bag' : 'Canvas tote';
+    const liveSegs = mode === 'draw' && readyDraw ? pathToSegs(smooth(pts), threadId) : mode === 'upload' && upSegs && upSegs.length ? upSegs : null;
+    const liveDesign: Design | null = liveSegs ? { kind: mode === 'draw' ? 'drawn' : 'upload', flowerId: '', styleId: mode === 'draw' ? 'running' : 'satin', threadId, placementId: mode === 'draw' ? DRAW_PLACE : placementId, sizeId: mode === 'draw' ? DRAW_SIZE : sizeId, segs: liveSegs } : null;
     const ready = mode === 'draw' ? readyDraw : mode === 'garment' ? gCount > 0 : readyUp;
 
     const threadPicker = <>
@@ -527,55 +678,70 @@ function YourArea({ threadId, sizeId, placementId, sweaterHex, onThread, onSize,
     </>;
     const pickers = <>
         {threadPicker}
-        <p className="rw-p rw-picklabel">Size</p>
-        <div className="rw-stylegrid">
-            {SIZES.map(z => <button key={z.id} className={'rw-stylecard' + (z.id === sizeId ? ' here' : '')} onClick={() => onSize(z.id)}>
-                <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r={7 * z.scale + 3} fill="#E8736A" /></svg>
-                <span>{z.name}</span>
-            </button>)}
-        </div>
-        <p className="rw-p rw-picklabel">Where it goes</p>
-        <div className="rw-stylegrid">
-            {PLACEMENTS.map(pl => <button key={pl.id} className={'rw-stylecard' + (pl.id === placementId ? ' here' : '')} onClick={() => onPlacement(pl.id)}>
-                <svg viewBox="0 0 60 76" aria-hidden="true">
-                    <path d="M22,8 L14,12 C8,16 6,22 8,30 L10,68 L50,68 L52,30 C54,22 52,16 46,12 L38,8 C36,14 24,14 22,8 Z" fill="none" stroke="#3A2E35" strokeWidth="2.4" strokeLinejoin="round" />
-                    <circle cx={pl.id === 'chest' ? 30 : pl.id === 'lshoulder' ? 15 : pl.id === 'rshoulder' ? 45 : 30} cy={pl.id === 'hem' ? 56 : pl.id === 'chest' ? 34 : 22} r="4.5" fill="#E8736A" />
-                </svg>
-                <span>{pl.name}</span>
-            </button>)}
-        </div>
+        {mode !== 'draw' && <PlaceSize item={item} hex={sweaterHex} placementId={placementId} sizeId={sizeId} onPlace={onPlacement} onSize={onSize} />}
     </>;
 
+    const subsL = kind === 'bag' ? BAGS : kind === 'pants' ? PANTS : null;
+    const [choosing, setChoosing] = useState(false);
+    const kindName = (KINDS.find(k => k.id === kind) || KINDS[0]).name;
+    const switcher = <div className="rw-switcher">
+        {choosing ? <>
+            <p className="rw-p rw-picklabel">Pick a type</p>
+            <div className="rw-modetabs">
+                {KINDS.map(k => <button key={k.id} className={'rw-stylecard rw-mini' + (k.id === kind ? ' here' : '')} onClick={() => { if (k.id !== kind) onKind(k.id); setChoosing(false); }}>{k.name}</button>)}
+            </div>
+        </> : <>
+            <div className="rw-typebar2">
+                <button type="button" className="rw-backchip" onClick={() => setChoosing(true)} aria-label="Change type of piece">‹ Change type</button>
+                <b>{kindName}</b>
+            </div>
+            {subsL && <div className={'rw-modetabs rw-subtabs' + (subsL.length === 4 ? ' rw-sub4' : '')}>
+                {subsL.map(b => <button key={b.id} className={'rw-stylecard rw-mini' + (b.id === item ? ' here' : '')} onClick={() => (kind === 'bag' ? onBag : onPants)(b.id)}>{b.name}</button>)}
+            </div>}
+        </>}
+        <div className="rw-swatches">
+            {palette.map(c => <button key={c.id} className={'rw-swatch' + (c.id === colorId ? ' here' : '')} style={{ background: c.hex }} aria-label={c.name} title={c.name} onClick={() => onColor(c.id)} />)}
+        </div>
+    </div>;
+
     return <>
+        {switcher}
+        <div className="rw-yourpiece">
+            <div className={'rw-stitchstage rw-yourpiecestage' + (item !== 'sweater' ? ' rw-photoprod' : '')}>
+                <ProductArt item={item} hex={sweaterHex} />
+                {liveDesign && <DesignArt d={liveDesign} item={item} />}
+            </div>
+            <span>Your piece: <b>{pieceName}</b>{liveDesign ? <><br />Your drawing, live, on the {pieceWord}</> : null}</span>
+        </div>
         <div className="rw-modetabs">
             <button className={'rw-stylecard rw-mini' + (mode === 'draw' ? ' here' : '')} onClick={() => setMode('draw')}>Draw it</button>
-            <button className={'rw-stylecard rw-mini' + (mode === 'garment' ? ' here' : '')} onClick={() => setMode('garment')}>Draw on the sweater</button>
+            <button className={'rw-stylecard rw-mini' + (mode === 'garment' ? ' here' : '')} onClick={() => setMode('garment')}>{'Draw on the ' + pieceWord}</button>
             <button className={'rw-stylecard rw-mini' + (mode === 'upload' ? ' here' : '')} onClick={() => setMode('upload')}>Upload a drawing</button>
         </div>
         {mode === 'garment' ? <>
             <div ref={gPadRef} className="rw-garmentpad"
-                onPointerDown={(e) => { try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* noop */ } const q = gPoint(e); gCur.current = gOnGarment(q.x, q.y) ? [q] : []; gRepaint(); }}
+                onPointerDown={(e) => { if (e.pointerType === 'touch') return; try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* noop */ } const q = gPoint(e); gCur.current = gOnGarment(q.x, q.y) ? [q] : []; gRepaint(); }}
                 onPointerMove={gMove}
-                onPointerUp={() => { const c = gCur.current; gCur.current = null; if (c && c.length > 1) { gStrokes.current.push(gSmooth(c)); setGCount(gStrokes.current.length); } gRepaint(); }}
-                onPointerCancel={() => { gCur.current = null; gRepaint(); }}>
-                <SweaterArt hex={sweaterHex} onLoadImg={onSweaterLoad} />
+                onPointerUp={(e) => { if (e.pointerType === 'touch') return; const c = gCur.current; gCur.current = null; if (c && c.length > 1) { gStrokes.current.push(gSmooth(c)); setGCount(gStrokes.current.length); } gRepaint(); }}
+                onPointerCancel={(e) => { if (e.pointerType === 'touch') return; gCur.current = null; gRepaint(); }}>
+                <ProductArt item={item} hex={sweaterHex} onLoadImg={onSweaterLoad} />
                 <svg viewBox="0 0 200 203" className="rw-garmentsvg">
                     <path ref={gPathRef} d="" fill="none" stroke={hex} strokeWidth={4.4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="7 5" />
                 </svg>
-                {!gCount && <span className="rw-drawhint rw-garmenthint">Draw right on the sweater, sleeves too</span>}
+                {!gCount && <span className="rw-drawhint rw-garmenthint">{item === 'sweater' ? 'Draw right on the sweater, sleeves too' : 'Draw right on the ' + pieceWord}</span>}
             </div>
             <div className="rw-drawtools">
                 <button className="rw-btn rw-mini rw-ghostbtn" disabled={!gCount} onClick={() => { gStrokes.current.pop(); setGCount(gStrokes.current.length); gRepaint(); }}>Undo</button>
                 <button className="rw-btn rw-mini rw-ghostbtn" disabled={!gCount} onClick={() => { gStrokes.current = []; setGCount(0); gRepaint(); }}>Clear</button>
             </div>
-            <p className="rw-p">Move your finger or mouse over the sweater and draw where you want it. Lift to start a new line. Every line is stitched exactly where you drew it.</p>
+            <p className="rw-p">Move your finger or mouse over the {pieceWord} and draw where you want it. Lift to start a new line. Every line is stitched exactly where you drew it.</p>
             {threadPicker}
         </> : mode === 'draw' ? <>
             <div ref={boxRef} className="rw-drawpad"
-                onPointerDown={(e) => { try { (e.target as Element).setPointerCapture(e.pointerId); } catch { /* noop */ } drawingRef.current = true; setCommitted(false); setPts([]); addPoint(e); }}
-                onPointerMove={(e) => { if (drawingRef.current) addPoint(e); }}
-                onPointerUp={() => { drawingRef.current = false; }}
-                onPointerCancel={() => { drawingRef.current = false; }}>
+                onPointerDown={(e) => { if (e.pointerType === 'touch') return; try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* noop */ } drawingRef.current = true; setCommitted(false); setPts([]); addPoint(e); }}
+                onPointerMove={(e) => { if (e.pointerType !== 'touch' && drawingRef.current) addPoint(e); }}
+                onPointerUp={(e) => { if (e.pointerType !== 'touch') drawingRef.current = false; }}
+                onPointerCancel={(e) => { if (e.pointerType !== 'touch') drawingRef.current = false; }}>
                 <svg viewBox="0 0 200 200">
                     {drawnD && (auto || committed
                         ? <path d={drawnD} fill="none" stroke={hex} strokeWidth={4.4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="7 5" />
@@ -607,17 +773,17 @@ function YourArea({ threadId, sizeId, placementId, sweaterHex, onThread, onSize,
             <p className="rw-p">We read the dark lines of your drawing and lay them down as rows of stitching. Dark lines on light paper work best.</p>
         </>}
         {mode !== 'garment' && pickers}
-        <button type="button" className="rw-btn rw-big" disabled={!ready} onClick={() => {
+        <button type="button" className={'rw-btn rw-big' + (mode === 'upload' ? ' rw-sticky' : '')} disabled={!ready} onClick={() => {
             ensureAudio();
             if (mode === 'garment') onStitch({ kind: 'garment', flowerId: '', styleId: 'running', threadId, placementId: 'garment', sizeId: 'medium', segs: gStrokes.current.flatMap(st => pathToSegs(st, threadId)) });
-            else if (mode === 'draw') onStitch({ kind: 'drawn', flowerId: '', styleId: 'running', threadId, placementId, sizeId, segs: pathToSegs(smooth(pts), threadId) });
+            else if (mode === 'draw') onStitch({ kind: 'drawn', flowerId: '', styleId: 'running', threadId, placementId: DRAW_PLACE, sizeId: DRAW_SIZE, segs: pathToSegs(smooth(pts), threadId) });
             else onStitch({ kind: 'upload', flowerId: '', styleId: 'satin', threadId, placementId, sizeId, segs: upSegs || [] });
-        }}>Stitch it on the sweater</button>
+        }}>{'Stitch it on the ' + pieceWord}</button>
     </>;
 }
 
 // ---------- stitch step ----------
-function Stitch({ hex, design, prior, muted, onMute, onDone }: { hex: string; design: Design; prior: Design[]; muted: boolean; onMute: () => void; onDone: () => void }) {
+function Stitch({ item = 'sweater', hex, design, prior, muted, onMute, onDone }: { item?: Item; hex: string; design: Design; prior: Design[]; muted: boolean; onMute: () => void; onDone: () => void }) {
     const segs = designSegments(design);
     const dash = styleDash(design.styleId);
     // flowers stitch at a stately pace; many-segment custom art stitches faster
@@ -660,10 +826,10 @@ function Stitch({ hex, design, prior, muted, onMute, onDone }: { hex: string; de
     const cur = segs[Math.min(idx, segs.length - 1)];
     return <div className="rw-stitchwrap">
         <button className="rw-mute" onClick={onMute}>{muted ? 'Unmute' : 'Mute'}</button>
-        <div className="rw-stitchstage">
-            <SweaterArt hex={hex} />
-            {prior.map((d, i) => <DesignArt key={i} d={d} />)}
-            <div className={'rw-flowerbox rw-place-' + design.placementId} style={{ '--sz': sizeById(design.sizeId).scale } as React.CSSProperties}>
+        <div className={'rw-stitchstage' + (item !== 'sweater' ? ' rw-photoprod' : '')}>
+            <ProductArt item={item} hex={hex} />
+            {prior.map((d, i) => <DesignArt key={i} d={d} item={item} />)}
+            <div className={'rw-flowerbox rw-place-' + design.placementId} style={{ ...placeStyle(item, design.placementId), '--sz': sizeById(design.sizeId).scale } as React.CSSProperties}>
                 <svg viewBox={design.kind === 'garment' ? '0 0 200 203' : '0 0 200 200'}>
                     <g filter="url(#rwstitchfx)">
                     {segs.map((sg, i) => {
@@ -696,13 +862,26 @@ function Stitch({ hex, design, prior, muted, onMute, onDone }: { hex: string; de
 }
 
 // ---------- app ----------
-const STEPS = ['intro', 'home', 'about', 'area', 'engrave', 'sweater', 'flower', 'stitch', 'done'];
+const STEPS = ['intro', 'home', 'about', 'area', 'product', 'engrave', 'make', 'sweater', 'flower', 'stitch', 'done'];
 const IS_SSR = typeof window === 'undefined';
 
 // Shared SVG filter defs, mounted once so every stage can use them.
 function RwDefs() {
     return <svg aria-hidden width={0} height={0} style={{ position: 'absolute' }}>
         <defs>
+            <pattern id="rwknit" width="9" height="8" patternUnits="userSpaceOnUse">
+                <path d="M1,1 L4.5,6.5 L8,1" fill="none" stroke="#000" strokeOpacity=".11" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" transform="translate(.9 .9)" />
+                <path d="M1,1 L4.5,6.5 L8,1" fill="none" stroke="#fff" strokeOpacity=".17" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </pattern>
+            <pattern id="rwribs" width="6" height="8" patternUnits="userSpaceOnUse">
+                <path d="M1.5,0 L1.5,8" stroke="#000" strokeOpacity=".2" strokeWidth="1.8" />
+                <path d="M4.5,0 L4.5,8" stroke="#fff" strokeOpacity=".22" strokeWidth="1.8" />
+            </pattern>
+            <linearGradient id="rwshade" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#fff" stopOpacity=".16" />
+                <stop offset=".55" stopColor="#000" stopOpacity="0" />
+                <stop offset="1" stopColor="#000" stopOpacity=".2" />
+            </linearGradient>
             <filter id="rwfelt" x="-15%" y="-15%" width="130%" height="130%">
                 <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves={3} seed={7} result="warp" />
                 <feDisplacementMap in="SourceGraphic" in2="warp" scale={4.5} result="shape" />
@@ -735,9 +914,217 @@ const SWEATER_PHOTOS: Record<string, string> = {
     camel: sweaterCamel,
     charcoal: sweaterCharcoal,
 };
+// Colour swaps never blank the piece: the new photo is loaded and decoded first, the old
+// one stays on screen, then it fades out over the new one.
+function FadeImg({ src, className, alt, onLoadImg }: { src: string; className?: string; alt: string; onLoadImg?: (img: HTMLImageElement) => void }) {
+    const [cur, setCur] = useState(src);
+    const [ghost, setGhost] = useState<string | null>(null);
+    const curRef = useRef(src);
+    useEffect(() => {
+        if (src === curRef.current) return;
+        let dead = false;
+        const im = new Image();
+        im.src = src;
+        const go = () => {
+            if (dead) return;
+            setGhost(curRef.current); curRef.current = src; setCur(src);
+            window.setTimeout(() => { if (!dead) setGhost(null); }, 450);
+        };
+        (im.decode ? im.decode() : Promise.resolve()).then(go, go);
+        return () => { dead = true; };
+    }, [src]);
+    return <>
+        <img className={className} src={cur} alt={alt} draggable={false} onLoad={onLoadImg ? (e) => onLoadImg(e.currentTarget) : undefined} />
+        {ghost && <img key={ghost} className={(className || '') + ' rw-ghost'} src={ghost} alt="" aria-hidden="true" draggable={false} />}
+    </>;
+}
+function preloadAll(item: Item) {
+    const m = item === 'sweater' ? SWEATER_PHOTOS : PRODUCT_PHOTOS[item];
+    Object.values(m || {}).forEach(u => { const i = new Image(); i.src = u as string; });
+}
 function SweaterArt({ hex, onLoadImg }: { hex: string; onLoadImg?: (img: HTMLImageElement) => void }) {
     const id = (COLORS.find(c => c.hex === hex) || COLORS[0]).id;
-    return <img className="rw-sweaterart" src={SWEATER_PHOTOS[id] || sweaterCream} alt="Knitted Ruwaid sweater" draggable={false} onLoad={onLoadImg ? (e) => onLoadImg(e.currentTarget) : undefined} />;
+    return <FadeImg className="rw-sweaterart" src={SWEATER_PHOTOS[id] || sweaterCream} alt="Knitted Ruwaid sweater" onLoadImg={onLoadImg} />;
+}
+
+
+// ---------- products: sweater, bags, pants (knit / tricot) ----------
+// Sweater uses real knit photos. Bags and pants are drawn in code (no photos
+// were available for free): flat knit silhouettes with a stitched-V texture,
+// colored live from the same palette.
+type Item = 'sweater' | 'tote' | 'crossbody' | 'small' | 'canvas' | 'denimbag' | 'pants' | 'jeans' | 'trousers';
+type Kind = 'sweater' | 'bag' | 'pants';
+const KINDS: { id: Kind; name: string }[] = [{ id: 'sweater', name: 'Sweater' }, { id: 'bag', name: 'Bag' }, { id: 'pants', name: 'Pants' }];
+const BAGS: { id: Item; name: string }[] = [{ id: 'tote', name: 'Knit tote' }, { id: 'small', name: 'Small bag' }, { id: 'canvas', name: 'Canvas tote' }, { id: 'denimbag', name: 'Denim bag' }];
+const PANTS: { id: Item; name: string }[] = [{ id: 'pants', name: 'Knit pants' }, { id: 'jeans', name: 'Jeans' }, { id: 'trousers', name: 'Trousers' }];
+const DENIM = [
+    { id: 'dlight', name: 'Light wash', hex: '#9DB8D3' },
+    { id: 'dblue', name: 'Blue denim', hex: '#6C8FB8' },
+    { id: 'dindigo', name: 'Indigo', hex: '#34507A' },
+    { id: 'dblack', name: 'Black denim', hex: '#2E2E32' },
+    { id: 'dgrey', name: 'Grey denim', hex: '#8B9096' },
+    { id: 'turquoise', name: 'Turquoise', hex: '#2FA8A8' },
+];
+const BAG_COLORS = [...COLORS, { id: 'turquoise', name: 'Turquoise', hex: '#2BA6A0' }];
+const TROUSER_COLORS = [
+    { id: 'cream', name: 'Cream', hex: '#EFE6D2' },
+    { id: 'stone', name: 'Stone', hex: '#CDBFA6' },
+    { id: 'olive', name: 'Olive', hex: '#7A7F5A' },
+    { id: 'navy', name: 'Navy', hex: '#2F3B52' },
+    { id: 'black', name: 'Black', hex: '#2B2B2E' },
+    { id: 'taupe', name: 'Taupe', hex: '#8C7B6B' },
+];
+const paletteFor = (item: Item) => item === 'jeans' || item === 'denimbag' ? DENIM : item === 'trousers' ? TROUSER_COLORS : (item === 'tote' || item === 'crossbody' || item === 'small' || item === 'canvas') ? BAG_COLORS : COLORS;
+type Place = { id: string; name: string; phrase: string; box?: [number, number, number] };
+const PLACES: Record<Item, Place[]> = {
+    sweater: PLACEMENTS,
+    tote: [
+        { id: 'chest', name: 'Centre front', phrase: 'on the centre front', box: [37, 52, 26] },
+        { id: 'lshoulder', name: 'Upper left', phrase: 'on the upper left', box: [22, 46, 20] },
+        { id: 'rshoulder', name: 'Upper right', phrase: 'on the upper right', box: [58, 46, 20] },
+        { id: 'hem', name: 'Near the bottom', phrase: 'near the bottom', box: [41, 74, 18] },
+    ],
+    crossbody: [
+        { id: 'chest', name: 'Centre front', phrase: 'on the centre front', box: [41, 76, 18] },
+        { id: 'lshoulder', name: 'Front left', phrase: 'on the front left', box: [29, 70, 14] },
+        { id: 'rshoulder', name: 'Front right', phrase: 'on the front right', box: [57, 70, 14] },
+        { id: 'hem', name: 'On the flap', phrase: 'on the flap', box: [41, 60, 18] },
+    ],
+    small: [
+        { id: 'chest', name: 'Centre front', phrase: 'on the centre front', box: [47, 40, 22] },
+        { id: 'lshoulder', name: 'Left side', phrase: 'on the left side', box: [27, 40, 18] },
+        { id: 'rshoulder', name: 'Right side', phrase: 'on the right side', box: [71, 40, 18] },
+    ],
+    canvas: [
+        { id: 'chest', name: 'Centre front', phrase: 'on the centre front', box: [36, 55, 28] },
+        { id: 'lshoulder', name: 'Upper left', phrase: 'on the upper left', box: [25, 45, 20] },
+        { id: 'rshoulder', name: 'Upper right', phrase: 'on the upper right', box: [55, 45, 20] },
+        { id: 'hem', name: 'Near the bottom', phrase: 'near the bottom', box: [41, 76, 18] },
+    ],
+    denimbag: [
+        { id: 'chest', name: 'Centre front', phrase: 'on the centre front', box: [37, 60, 26] },
+        { id: 'lshoulder', name: 'Upper left', phrase: 'on the upper left', box: [26, 52, 18] },
+        { id: 'rshoulder', name: 'Upper right', phrase: 'on the upper right', box: [56, 52, 18] },
+        { id: 'hem', name: 'Near the bottom', phrase: 'near the bottom', box: [41, 80, 18] },
+    ],
+    trousers: [
+        { id: 'chest', name: 'Left thigh', phrase: 'on the left thigh', box: [32, 28, 14] },
+        { id: 'lshoulder', name: 'Right thigh', phrase: 'on the right thigh', box: [54, 28, 14] },
+        { id: 'rshoulder', name: 'Left knee', phrase: 'on the left knee', box: [30, 58, 14] },
+        { id: 'hem', name: 'Right knee', phrase: 'on the right knee', box: [56, 58, 14] },
+    ],
+    jeans: [
+        { id: 'chest', name: 'Left thigh', phrase: 'on the left thigh', box: [31, 28, 16] },
+        { id: 'lshoulder', name: 'Right thigh', phrase: 'on the right thigh', box: [53, 28, 16] },
+        { id: 'rshoulder', name: 'Left knee', phrase: 'on the left knee', box: [31, 52, 15] },
+        { id: 'hem', name: 'Right knee', phrase: 'on the right knee', box: [54, 52, 15] },
+    ],
+    pants: [
+        { id: 'chest', name: 'Left thigh', phrase: 'on the left thigh', box: [30, 26, 15] },
+        { id: 'lshoulder', name: 'Right thigh', phrase: 'on the right thigh', box: [55, 26, 15] },
+        { id: 'rshoulder', name: 'Left knee', phrase: 'on the left knee', box: [30, 56, 15] },
+        { id: 'hem', name: 'Right knee', phrase: 'on the right knee', box: [55, 56, 15] },
+    ],
+};
+const placesFor = (item: Item) => PLACES[item];
+const placeById = (item: Item, id: string) => placesFor(item).find(p => p.id === id) || placesFor(item)[0];
+const placeStyle = (item: Item, id: string): React.CSSProperties | undefined => {
+    if (id === 'garment') return { left: 0, top: 0, width: '100%' };
+    const b = placeById(item, id).box;
+    return b ? { left: b[0] + '%', top: b[1] + '%', width: b[2] + '%' } : undefined;
+};
+const itemNoun = (item: Item) => item === 'tote' ? 'knit tote bag' : item === 'crossbody' ? 'knit crossbody bag' : item === 'small' ? 'small knit bag' : item === 'canvas' ? 'canvas tote bag' : item === 'denimbag' ? 'denim bag' : item === 'trousers' ? 'cloth trousers' : item === 'jeans' ? 'jeans' : item === 'pants' ? 'knit pants' : 'sweater';
+const PRODUCT_PHOTOS: Record<string, Record<string, string>> = {
+    tote: { turquoise: toteTurquoise, cream: toteCream, pink: totePink, green: toteGreen, burgundy: toteBurgundy, camel: toteCamel, charcoal: toteCharcoal },
+    crossbody: { turquoise: crossbodyTurquoise, cream: crossbodyCream, pink: crossbodyPink, green: crossbodyGreen, burgundy: crossbodyBurgundy, camel: crossbodyCamel, charcoal: crossbodyCharcoal },
+    small: { turquoise: smallTurquoise, cream: smallCream, pink: smallPink, green: smallGreen, burgundy: smallBurgundy, camel: smallCamel, charcoal: smallCharcoal },
+    canvas: { cream: canvasCream, pink: canvasPink, green: canvasGreen, burgundy: canvasBurgundy, camel: canvasCamel, charcoal: canvasCharcoal, turquoise: canvasTurquoise },
+    trousers: { cream: trousersCream, stone: trousersStone, olive: trousersOlive, navy: trousersNavy, black: trousersBlack, taupe: trousersTaupe },
+    denimbag: { dlight: denimbagDlight, dblue: denimbagDblue, dindigo: denimbagDindigo, dblack: denimbagDblack, dgrey: denimbagDgrey, turquoise: denimbagTurquoise },
+    jeans: { dlight: jeansDlight, dblue: jeansDblue, dindigo: jeansDindigo, dblack: jeansDblack, dgrey: jeansDgrey, turquoise: jeansTurquoise },
+    pants: { cream: pantsCream, pink: pantsPink, green: pantsGreen, burgundy: pantsBurgundy, camel: pantsCamel, charcoal: pantsCharcoal },
+};
+// Bags and pants are photo-quality product images (AI-generated, cut out and
+// recolored per mood exactly like the sweater photo).
+function ProductArt({ item, hex, className = 'rw-sweaterart', onLoadImg }: { item: Item; hex: string; className?: string; hang?: boolean; onLoadImg?: (img: HTMLImageElement) => void }) {
+    if (item === 'sweater') return <SweaterArt hex={hex} onLoadImg={onLoadImg} />;
+    const id = (paletteFor(item).find(c => c.hex === hex) || paletteFor(item)[0]).id;
+    return <FadeImg className={className} src={PRODUCT_PHOTOS[item][id]} alt={'Ruwaid ' + itemNoun(item)} onLoadImg={onLoadImg} />;
+}
+function ProductIcon({ item, placeId }: { item: Item; placeId: string }) {
+    const b = placeById(item, placeId).box;
+    if (item === 'sweater' || !b) return null;
+    return <div className="rw-pricon">
+        <img src={PRODUCT_PHOTOS[item][paletteFor(item)[0].id]} alt="" draggable={false} />
+        <i style={{ left: (b[0] + b[2] / 2) + '%', top: (b[1] + b[2] / 2 * 1000 / 1015) + '%', width: Math.max(14, b[2] * 0.9) + '%' }} />
+    </div>;
+}
+
+// One compact control: tap a spot on the piece itself, pick a size with small chips.
+function PlaceSize({ item, hex, placementId, sizeId, onPlace, onSize }: { item: Item; hex: string; placementId: string; sizeId: string; onPlace: (id: string) => void; onSize: (id: string) => void }) {
+    const places = placesFor(item);
+    const cur = places.find(p => p.id === placementId) || places[0];
+    return <div className="rw-placesize">
+        <div className={'rw-stitchstage rw-pspot' + (item !== 'sweater' ? ' rw-photoprod' : '')}>
+            <ProductArt item={item} hex={hex} />
+            {places.map(pl => <button key={pl.id} type="button" aria-label={pl.name} title={pl.name}
+                className={'rw-flowerbox rw-spot rw-place-' + pl.id + (pl.id === cur.id ? ' here' : '')}
+                style={{ ...placeStyle(item, pl.id), '--sz': pl.id === cur.id ? sizeById(sizeId).scale : 0.55 } as React.CSSProperties}
+                onClick={() => onPlace(pl.id)} />)}
+        </div>
+        <div className="rw-pscol">
+            <p className="rw-p rw-picklabel">Tap a spot</p>
+            <p className="rw-pscap">{cur.name}</p>
+            <p className="rw-p rw-picklabel">Size</p>
+            <div className="rw-chips">
+                {SIZES.map(z => <button key={z.id} type="button" className={'rw-chip' + (z.id === sizeId ? ' here' : '')} onClick={() => onSize(z.id)}>{z.name}</button>)}
+            </div>
+        </div>
+    </div>;
+}
+
+function PlacePicker({ item, placementId, onPick }: { item: Item; placementId: string; onPick: (id: string) => void }) {
+    return <div className="rw-stylegrid">
+        {placesFor(item).map(pl => <button key={pl.id} className={'rw-stylecard' + (pl.id === placementId ? ' here' : '')} onClick={() => onPick(pl.id)}>
+            {item === 'sweater'
+                ? <svg viewBox="0 0 60 76" aria-hidden="true">
+                    <path d="M22,8 L14,12 C8,16 6,22 8,30 L10,68 L50,68 L52,30 C54,22 52,16 46,12 L38,8 C36,14 24,14 22,8 Z" fill="none" stroke="#3A2E35" strokeWidth="2.4" strokeLinejoin="round" />
+                    <circle cx={pl.id === 'chest' ? 30 : pl.id === 'lshoulder' ? 15 : pl.id === 'rshoulder' ? 45 : 30} cy={pl.id === 'hem' ? 56 : pl.id === 'chest' ? 34 : 22} r="4.5" fill="#E8736A" />
+                </svg>
+                : <ProductIcon item={item} placeId={pl.id} />}
+            <span>{pl.name}</span>
+        </button>)}
+    </div>;
+}
+
+// First step of the journey: what are we making?
+function ProductStep({ kind, bag, pants, onKind, onBag, onPants, onContinue, only, title = 'What shall we make?', cta = 'Continue' }: { kind: Kind; bag: Item; pants: Item; onKind: (k: Kind) => void; onBag: (b: Item) => void; onPants: (b: Item) => void; onContinue: () => void; only?: Kind[]; title?: string; cta?: string }) {
+    const [picked, setPicked] = useState(false);
+    const [subChosen, setSubChosen] = useState(false);
+    const thumbSrc = (it: Item) => it === 'sweater' ? SWEATER_PHOTOS.pink : PRODUCT_PHOTOS[it][it === 'jeans' ? 'dblue' : it === 'trousers' ? 'stone' : BAG_ITEMS.includes(it as string) ? 'turquoise' : 'pink'];
+    const kindThumb = (k: Kind): Item => k === 'sweater' ? 'sweater' : k === 'bag' ? 'tote' : 'pants';
+    const subs = kind === 'bag' ? BAGS : kind === 'pants' ? PANTS : null;
+    const cur = kind === 'bag' ? bag : pants;
+    const ready = picked && (!subs || subChosen);
+    return <div className="rw-prodstep">
+        <h1 className="rw-h1">{title}</h1>
+        <div className="rw-prodgrid">
+            {KINDS.filter(k => !only || only.includes(k.id)).map(k => <button key={k.id} className={'rw-flowercard rw-prodcard' + (picked && k.id === kind ? ' here' : '')} onClick={() => { setPicked(true); if (k.id !== kind) setSubChosen(false); onKind(k.id); }}>
+                <img className="rw-prodart" src={thumbSrc(kindThumb(k.id))} alt="" draggable={false} />
+                <span>{k.name}</span>
+            </button>)}
+        </div>
+        {picked && subs && <>
+            <p className="rw-p rw-picklabel">{kind === 'bag' ? 'Pick her bag' : 'Pick her pants'}</p>
+            <div className="rw-prodgrid rw-prodgrid2">
+                {subs.map(b => <button key={b.id} className={'rw-flowercard rw-prodcard' + (subChosen && b.id === cur ? ' here' : '')} onClick={() => { setSubChosen(true); (kind === 'bag' ? onBag : onPants)(b.id); }}>
+                    <img className="rw-prodart" src={thumbSrc(b.id)} alt="" draggable={false} />
+                    <span>{b.name}</span>
+                </button>)}
+            </div>
+        </>}
+        <button type="button" className="rw-btn rw-big" disabled={!ready} style={{ marginTop: 16 }} onClick={onContinue}>{cta}</button>
+    </div>;
 }
 
 // ---------- vector flower (embroidered-look paths) ----------
@@ -747,11 +1134,13 @@ function FlowerArt({ id }: { id: string }) {
 
 // Sweater thrown onto the carved hanger: hanger photo + burned name stay
 // visible on top, the vector sweater drops in and hangs below the panel.
-function HangingSweater({ hex, name, felt = '#E8736A', darkThread = false }: { hex: string; name: string; felt?: string; darkThread?: boolean }) {
-    return <div className="rw-hangstage">
-        <HangerArt className="rw-hangerart2" felt={felt} />
+const BAG_ITEMS = ['tote', 'crossbody', 'small', 'canvas', 'denimbag'];
+function HangingSweater({ item = 'sweater', hex, name, felt = '#E8736A', darkThread = false }: { item?: Item; hex: string; name: string; felt?: string; darkThread?: boolean }) {
+    useEffect(() => { preloadAll(item); }, [item]);
+    return <div className={'rw-hangstage' + (item !== 'sweater' ? ' rw-compact' : '') + (BAG_ITEMS.includes(item as string) ? ' rw-bagstage' : '')}>
+        {BAG_ITEMS.includes(item as string) ? <HookArt className="rw-hangerart2" felt={felt} /> : <HangerArt className="rw-hangerart2" felt={felt} />}
         <div className="rw-namestatic" style={{ color: darkThread ? '#F8F1E4' : '#3A2E35' }}>{name}</div>
-        <div className="rw-throwsweater"><SweaterArt hex={hex} /></div>
+        <div className={'rw-throwsweater rw-throw-' + item}><ProductArt item={item} hex={hex} hang /></div>
     </div>;
 }
 
@@ -853,8 +1242,8 @@ const VINES: { pts: Pt[]; stem: string; leaves: VineLeaf[] }[] = [
     mkVine([[174, 505], [250, 526], [325, 544], [391, 580], [475, 556], [550, 595], [610, 625], [662, 640]], 9),
 ];
 // slow one-by-one pull after the vase rights itself + ~2s beat
-const VINE_START = [1.1, 2.3, 3.5, 4.7];
-const VINE_DUR = 1.5;
+const VINE_START = [0.5, 1.05, 1.6, 2.15];
+const VINE_DUR = 1.1;
 
 // Code-drawn felt craft stand: ink felt A-frame rail with dotted hand stitches
 // + felt hangers (coral/cream/sage), drawn in with stroke animation, hangers drop in one by one.
@@ -953,10 +1342,10 @@ function StandArt() {
                 <circle cx="792" cy="176" r="9" fill="#3A2E35" filter="url(#rwfelt)" />
                 <path d="M792,206 C791,198 793,190 799,184" stroke="#9aa0a6" strokeWidth={5} strokeLinecap="round" fill="none" />
                 <g filter="url(#rwfelt)">
-                    <path d="M752,246 L792,208 L832,246" stroke="#E8736A" strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                    <path d="M758,254 L826,254" stroke="#E8736A" strokeWidth={9} strokeLinecap="round" fill="none" />
+                    <path d="M758,222 L826,222" stroke="#E8736A" strokeWidth={22} strokeLinecap="round" fill="none" />
+                    <path d="M792,232 L792,250 C792,266 814,268 815,254" stroke="#E8736A" strokeWidth={8} strokeLinecap="round" fill="none" />
                 </g>
-                <path d="M760,242 L792,212 L824,242" stroke="#FAF5EC" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray="0.1 6" />
+                <path d="M768,214 L816,214 M768,230 L816,230" stroke="#FAF5EC" strokeWidth={1.8} strokeLinecap="round" strokeDasharray="0.1 6" fill="none" />
             </g>
             {/* small felt vase the vines retract into; lies mouth-down (lip + dark
                 opening on the underside) and flips upright BEFORE the plants return
@@ -1005,7 +1394,19 @@ function StandArt() {
     );
 }
 
+function preloadEverything() {
+    const urls: string[] = [...Object.values(SWEATER_PHOTOS), ...Object.values(PRODUCT_PHOTOS).flatMap(m => Object.values(m))];
+    let k = 0;
+    const next = () => {
+        const batch = urls.slice(k, k + 4); k += 4;
+        if (!batch.length) return;
+        Promise.all(batch.map(u => { const im = new Image(); im.src = u; return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); })).then(() => window.setTimeout(next, 60));
+    };
+    next();
+}
+
 export function App() {
+    useEffect(() => { const t = window.setTimeout(preloadEverything, 400); return () => window.clearTimeout(t); }, []);
     // Watchdog: the sandboxed viewer sometimes leaves asset requests hanging
     // (no error event, never completes). Kick any stuck img by resetting its src.
     useEffect(() => {
@@ -1050,6 +1451,10 @@ export function App() {
     const [name, setName] = useState((IS_SSR ? 'Maryam' : params.get('name') || '').slice(0, 14));
     const [colorId, setColorId] = useState('cream');
     const [hangerIdx, setHangerIdx] = useState(0);
+    const [kind, setKind] = useState<Kind>('sweater');
+    const [bagId, setBagId] = useState<Item>('tote');
+    const [pantsId, setPantsId] = useState<Item>('pants');
+    const item: Item = kind === 'bag' ? bagId : kind === 'pants' ? pantsId : 'sweater';
     const FELT_HANGERS = [{ c: '#E8736A', dark: false }, { c: '#EFE6D2', dark: true }, { c: '#6E7B63', dark: false }];
     const [flowerId, setFlowerId] = useState('lotus');
     const [stitchStyle, setStitchStyle] = useState('running');
@@ -1062,6 +1467,7 @@ export function App() {
     // drawn/uploaded design waiting for its turn under the needle.
     const [designs, setDesigns] = useState<Design[]>([]);
     const [custom, setCustom] = useState<Design | null>(null);
+    const [made, setMade] = useState<MadePiece[] | null>(null);
     // Double-firing tap/click drivers (and double-taps) must not reveal AND
     // navigate in one gesture: ignore vine interactions for a short window
     // after a reveal, and debounce background toggles.
@@ -1107,7 +1513,8 @@ export function App() {
         slitherRaf.current = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(slitherRaf.current);
     }, [vinesAway, step]);
-    const color = colorById(colorId);
+    const palette = paletteFor(item);
+    const color = palette.find(c => c.id === colorId) || palette[0];
     const warmPool = [handImg];
 
     const nav = (label: string) => <div className="rw-top">
@@ -1125,7 +1532,7 @@ export function App() {
                 <span className="rw-navlinks">
                     <button className={'rw-navlink' + (step === 'home' ? ' here' : '')} onClick={() => setStep('home')}>Home</button>
                     <button className={'rw-navlink' + (step === 'about' ? ' here' : '')} onClick={() => setStep('about')}>About</button>
-                    <button className="rw-navlink" onClick={() => setStep('engrave')}>Design</button>
+                    <button className="rw-navlink" onClick={() => setStep('product')}>Design</button>
                     <button className="rw-navlink" onClick={() => setStep('area')}>Your Area</button>
                 </span>
             </nav>
@@ -1135,10 +1542,10 @@ export function App() {
                     className={'rw-standstage' + (vinesAway ? ' away' : '')}
                     onPointerEnter={(e) => { if (e.pointerType !== 'touch') setVinesAway(true); }}
                     onPointerLeave={(e) => { if (e.pointerType !== 'touch') setVinesAway(false); }}
-                    onClick={() => { const now = Date.now(); if (now - lastVineToggle.current < 350) return; lastVineToggle.current = now; vineActionAt.current = now; setVinesAway(v => !v); }}
+                    onClick={(e) => { const now = Date.now(); if (now - lastVineToggle.current < 350) return; lastVineToggle.current = now; vineActionAt.current = now; /* mouse: hover already pulled the vines, so a click must not flip them back (that was the desktop lag) */ const mouse = (e.nativeEvent as PointerEvent).pointerType !== 'touch' && (e.nativeEvent as PointerEvent).pointerType === 'mouse'; setVinesAway(v => mouse ? true : !v); }}
                 >
                     <StandArt />
-                    {['27.15%', '42.25%', '57.35%'].map((l, i) => <button key={i} className="rw-hangerzone" style={{ left: l }} aria-label={`Pick hanger ${i + 1}`} onClick={(e) => { e.stopPropagation(); /* hangers only respond once every vine has left the stand (note 68) */ if (vinesAway && vineQ.current.every(q => q > 0.985)) { setHangerIdx(i); setStep('engrave'); } }} />)}
+                    {['27.15%', '42.25%', '57.35%'].map((l, i) => <button key={i} className="rw-hangerzone" style={{ left: l }} aria-label={`Pick hanger ${i + 1}`} onClick={(e) => { e.stopPropagation(); /* hangers only respond once every vine has left the stand (note 68) */ if (vinesAway && vineQ.current.every(q => q > 0.985)) { setHangerIdx(i); setStep('product'); } }} />)}
                 </div>
                 <p className="rw-vinehint">Tap the leaves and they slip into the vase.</p>
                 <p className="rw-tagline">Wear what suits your mood.</p>
@@ -1153,19 +1560,29 @@ export function App() {
     } else if (step === 'area') {
         body = <div className="rw-page">
             {nav('Your Area')}
-            <YourArea threadId={threadId} sizeId={sizeId} placementId={placementId} sweaterHex={color.hex} onThread={setThreadId} onSize={setSizeId} onPlacement={setPlacementId} onStitch={(d) => { setCustom(d); setStep('stitch'); }} />
+            <YourArea key={item} item={item} kind={kind} bagId={bagId} pantsId={pantsId} colorId={color.id} palette={palette} onKind={(k) => { if (k !== kind) { setDesigns([]); setCustom(null); setPlacementId('chest'); } setKind(k); }} onBag={(b) => { if (b !== bagId) { setDesigns([]); setCustom(null); setPlacementId('chest'); } setBagId(b); }} onPants={(b) => { if (b !== pantsId) { setDesigns([]); setCustom(null); setPlacementId('chest'); } setPantsId(b); }} onColor={setColorId} threadId={threadId} sizeId={sizeId} placementId={placementId} sweaterHex={color.hex} onThread={setThreadId} onSize={setSizeId} onPlacement={setPlacementId} onStitch={(d) => { setCustom(d); setStep('stitch'); }} />
+        </div>;
+    } else if (step === 'product') {
+        body = <div className="rw-page">
+            {nav('Choose your piece')}
+            <ProductStep kind={kind} bag={bagId} pants={pantsId} onPants={(b) => { if (b !== pantsId) { setDesigns([]); setCustom(null); setPlacementId('chest'); } setPantsId(b); }} onKind={(k) => { if (k !== kind) { setDesigns([]); setCustom(null); setPlacementId('chest'); } setKind(k); }} onBag={(b) => { if (b !== bagId) { setDesigns([]); setCustom(null); setPlacementId('chest'); } setBagId(b); }} onContinue={() => setStep('engrave')} />
         </div>;
     } else if (step === 'engrave') {
         body = <div className="rw-page">
             {nav('Carve her name')}
-            <Engrave name={name} onName={setName} onContinue={() => setStep('sweater')} felt={FELT_HANGERS[hangerIdx].c} darkThread={FELT_HANGERS[hangerIdx].dark} />
+            <Engrave holder={BAG_ITEMS.includes(item as string)} name={name} onName={setName} onContinue={() => setStep('make')} felt={FELT_HANGERS[hangerIdx].c} darkThread={FELT_HANGERS[hangerIdx].dark} />
+        </div>;
+    } else if (step === 'make') {
+        body = <div className="rw-page">
+            {nav('Make it')}
+            <Make start={item} colorId={color.id} name={name} felt={FELT_HANGERS[hangerIdx].c} dark={FELT_HANGERS[hangerIdx].dark} onFinish={(r) => { setMade(r); setStep('done'); }} onYourArea={() => setStep('area')} />
         </div>;
     } else if (step === 'sweater') {
         body = <div className="rw-page">
             {nav('Pick her color')}
-            <HangingSweater key={colorId + name} hex={color.hex} name={name} felt={FELT_HANGERS[hangerIdx].c} darkThread={FELT_HANGERS[hangerIdx].dark} />
+            <HangingSweater key={name + item} item={item} hex={color.hex} name={name} felt={FELT_HANGERS[hangerIdx].c} darkThread={FELT_HANGERS[hangerIdx].dark} />
             <div className="rw-swatches">
-                {COLORS.map(c => <button key={c.id} className={'rw-swatch' + (c.id === colorId ? ' here' : '')} style={{ background: c.hex }} aria-label={c.name} title={c.name} onClick={() => { setColorId(c.id); if (colorTimer.current) clearTimeout(colorTimer.current); colorTimer.current = setTimeout(() => setStep('flower'), 2400); }} />)}
+                {palette.map(c => <button key={c.id} className={'rw-swatch' + (c.id === color.id ? ' here' : '')} style={{ background: c.hex }} aria-label={c.name} title={c.name} onClick={() => { setColorId(c.id); if (colorTimer.current) clearTimeout(colorTimer.current); const u = (item === 'sweater' ? SWEATER_PHOTOS : PRODUCT_PHOTOS[item])[c.id]; const go = () => { if (colorTimer.current) clearTimeout(colorTimer.current); colorTimer.current = setTimeout(() => setStep('flower'), 2400); }; if (u) { const im = new Image(); im.src = u; (im.decode ? im.decode() : Promise.resolve()).then(go, go); colorTimer.current = setTimeout(go, 7000); } else go(); }} />)}
             </div>
         </div>;
     } else if (step === 'flower') {
@@ -1188,31 +1605,39 @@ export function App() {
             <div className="rw-swatches">
                 {THREADS.map(t => <button key={t.id} className={'rw-swatch' + (t.id === threadId ? ' here' : '')} style={{ background: t.hex }} aria-label={t.name} title={t.name} onClick={() => setThreadId(t.id)} />)}
             </div>
-            <p className="rw-p rw-picklabel">Size</p>
-            <div className="rw-stylegrid">
-                {SIZES.map(z => <button key={z.id} className={'rw-stylecard' + (z.id === sizeId ? ' here' : '')} onClick={() => setSizeId(z.id)}>
-                    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r={7 * z.scale + 3} fill="#E8736A" /></svg>
-                    <span>{z.name}</span>
-                </button>)}
-            </div>
-            <p className="rw-p rw-picklabel">Where it goes</p>
-            <div className="rw-stylegrid">
-                {PLACEMENTS.map(pl => <button key={pl.id} className={'rw-stylecard' + (pl.id === placementId ? ' here' : '')} onClick={() => setPlacementId(pl.id)}>
-                    <svg viewBox="0 0 60 76" aria-hidden="true">
-                        <path d="M22,8 L14,12 C8,16 6,22 8,30 L10,68 L50,68 L52,30 C54,22 52,16 46,12 L38,8 C36,14 24,14 22,8 Z" fill="none" stroke="#3A2E35" strokeWidth="2.4" strokeLinejoin="round" />
-                        <circle cx={pl.id === 'chest' ? 30 : pl.id === 'lshoulder' ? 15 : pl.id === 'rshoulder' ? 45 : 30} cy={pl.id === 'hem' ? 56 : pl.id === 'chest' ? 34 : 22} r="4.5" fill="#E8736A" />
-                    </svg>
-                    <span>{pl.name}</span>
-                </button>)}
-            </div>
-            <button type="button" className="rw-btn rw-big" onClick={() => { ensureAudio(); setStep('stitch'); }}>Continue</button>
+            <PlaceSize item={item} hex={color.hex} placementId={placementId} sizeId={sizeId} onPlace={setPlacementId} onSize={setSizeId} />
+            <button type="button" className="rw-btn rw-big rw-sticky" onClick={() => { ensureAudio(); setStep('stitch'); }}>Continue</button>
             <button type="button" className="rw-linklike" onClick={() => setStep('area')}>Or draw / upload your own in Your Area</button>
         </div>;
     } else if (step === 'stitch') {
         const activeDesign: Design = custom || { kind: 'flower', flowerId, styleId: stitchStyle, threadId, placementId, sizeId };
         body = <div className="rw-page">
             {nav('Embroidering')}
-            <Stitch hex={color.hex} design={activeDesign} prior={designs} muted={muted} onMute={() => setMuted(m => !m)} onDone={() => { setDesigns(ds => [...ds, activeDesign]); setCustom(null); setStep('done'); }} />
+            <Stitch item={item} hex={color.hex} design={activeDesign} prior={designs} muted={muted} onMute={() => setMuted(m => !m)} onDone={() => { setDesigns(ds => [...ds, activeDesign]); setCustom(null); setMade(null); setStep('done'); }} />
+        </div>;
+    } else if (step === 'done' && made) {
+        const sentence = (m: MadePiece) => {
+            const pal = paletteFor(m.item); const c = pal.find(x => x.id === m.colorId) || pal[0]; const cn = c.name.toLowerCase();
+            const itemPhrase = m.item === 'pants' || m.item === 'jeans' || m.item === 'trousers' ? `A pair of ${cn} Ruwaid ${m.item === 'jeans' ? 'jeans' : m.item === 'trousers' ? 'cloth trousers' : 'knit pants'}` : m.item === 'sweater' ? `A ${cn} Ruwaid sweater` : `A ${cn} Ruwaid ${m.item === 'denimbag' && cn.includes('denim') ? 'bag' : itemNoun(m.item)}`;
+            if (!m.designs.length) return itemPhrase + '.';
+            const byPlace = new Map<string, string[]>();
+            m.designs.forEach(d => { const ph = placeById(m.item, d.placementId).phrase; byPlace.set(ph, [...(byPlace.get(ph) || []), designLabel(d)]); });
+            return `${itemPhrase} with ${[...byPlace.entries()].map(([ph, labels]) => `${labels.map(l => `a ${l}`).join(' and ')} ${ph}`).join(', and ')}.`;
+        };
+        const hasBag = made.some(m => BAG_ITEMS.includes(m.item as string));
+        body = <div className="rw-page">
+            {nav('Hers')}
+            <div className={'rwx-donegrid rwx-done' + made.length}>
+                {made.map((m, i) => { const pal = paletteFor(m.item); const c = pal.find(x => x.id === m.colorId) || pal[0];
+                    return <div key={i} className={'rw-stitchstage' + (m.item !== 'sweater' ? ' rw-photoprod' : '')}><ProductArt item={m.item} hex={c.hex} />{m.designs.map((d, j) => <DesignArt key={j} d={d} item={m.item} />)}</div>; })}
+            </div>
+            <h1 className="rw-h1">{name ? `${name}, wear` : 'Wear'} what suits your mood.</h1>
+            <p className="rw-p">{made.map(sentence).join(' ')}{name ? ` ${name} is carved into the ${made.some(m => !BAG_ITEMS.includes(m.item as string)) ? 'hanger' : ''}${made.some(m => !BAG_ITEMS.includes(m.item as string)) && hasBag ? ' and ' : ''}${hasBag ? 'holder' : ''}.` : ''}</p>
+            <div className="rw-center">
+                <button className="rw-btn" onClick={() => setStep('make')}>Back to editing</button>
+                <button className="rw-btn rw-ghostbtn" onClick={() => { setName(''); setColorId('cream'); setFlowerId('lotus'); setStitchStyle('running'); setThreadId('rose'); setPlacementId('chest'); setSizeId('medium'); setDesigns([]); setCustom(null); setMade(null); setKind('sweater'); setBagId('tote'); setPantsId('pants'); setStep('home'); }}>Start again</button>
+                <button className="rw-btn rw-ghostbtn" onClick={() => setStep('home')}>Home</button>
+            </div>
         </div>;
     } else {
         const placed = designs.length ? designs : [{ kind: 'flower', flowerId, styleId: stitchStyle, threadId, placementId, sizeId } as Design];
@@ -1220,21 +1645,23 @@ export function App() {
         // ("a lotus and a drawing you uploaded on the chest", not "on the chest ... on the chest")
         const byPlace = new Map<string, string[]>();
         placed.forEach(d => {
-            const ph = placementById(d.placementId).phrase;
+            const ph = (d.kind === 'garment' ? { phrase: 'right where she drew it' } : placeById(item, d.placementId)).phrase;
             byPlace.set(ph, [...(byPlace.get(ph) || []), designLabel(d)]);
         });
+        const cn = color.name.toLowerCase();
+        const itemPhrase = item === 'pants' || item === 'jeans' || item === 'trousers' ? `A pair of ${cn} Ruwaid ${item === 'jeans' ? 'jeans' : item === 'trousers' ? 'cloth trousers' : 'knit pants'}` : item === 'sweater' ? `A ${cn} Ruwaid sweater` : `A ${cn} Ruwaid ${item === 'denimbag' && cn.includes('denim') ? 'bag' : itemNoun(item)}`;
         const what = [...byPlace.entries()].map(([ph, labels]) => `${labels.map(l => `a ${l}`).join(' and ')} ${ph}`).join(', and ');
         body = <div className="rw-page">
             {nav('Hers')}
-            <div className="rw-stitchstage">
-                <SweaterArt hex={color.hex} />
-                {placed.map((d, i) => <DesignArt key={i} d={d} />)}
+            <div className={'rw-stitchstage' + (item !== 'sweater' ? ' rw-photoprod' : '')}>
+                <ProductArt item={item} hex={color.hex} />
+                {placed.map((d, i) => <DesignArt key={i} d={d} item={item} />)}
             </div>
             <h1 className="rw-h1">{name ? `${name}, wear` : 'Wear'} what suits your mood.</h1>
-            <p className="rw-p">{name ? `A ${color.name.toLowerCase()} Ruwaid sweater with ${what}, and ${name} carved into its hanger.` : `A ${color.name.toLowerCase()} Ruwaid sweater with ${what}.`}</p>
+            <p className="rw-p">{name ? `${itemPhrase} with ${what}, and ${name} carved into its ${BAG_ITEMS.includes(item as string) ? 'holder' : 'hanger'}.` : `${itemPhrase} with ${what}.`}</p>
             <div className="rw-center">
                 <button className="rw-btn" onClick={() => setStep('flower')}>Add another design</button>
-                <button className="rw-btn rw-ghostbtn" onClick={() => { setName(''); setColorId('cream'); setFlowerId('lotus'); setStitchStyle('running'); setThreadId('rose'); setPlacementId('chest'); setSizeId('medium'); setDesigns([]); setCustom(null); setStep('home'); }}>Make another</button>
+                <button className="rw-btn rw-ghostbtn" onClick={() => { setName(''); setColorId('cream'); setFlowerId('lotus'); setStitchStyle('running'); setThreadId('rose'); setPlacementId('chest'); setSizeId('medium'); setDesigns([]); setCustom(null); setKind('sweater'); setBagId('tote'); setPantsId('pants'); setStep('home'); }}>Make another</button>
                 <button className="rw-btn rw-ghostbtn" onClick={() => setStep('home')}>Home</button>
             </div>
         </div>;
@@ -1251,7 +1678,7 @@ export function App() {
             </div>
             <div className="rw-page">
                 <div className="rw-top"><span className="rw-brand"><LogoWord /></span><span className="rw-steplabel">Carve her name</span></div>
-                <Engrave name={name} onName={() => {}} onContinue={() => {}} />
+                <Engrave holder={BAG_ITEMS.includes(item as string)} name={name} onName={() => {}} onContinue={() => {}} />
             </div>
             <div className="rw-page">
                 <div className="rw-top"><span className="rw-brand"><LogoWord /></span><span className="rw-steplabel">Pick her color</span></div>
@@ -1280,3 +1707,6 @@ export function App() {
         {body}
     </div></FileCard>;
 }
+
+export { designSegments, ensureAudio, stitchClick, sizeById, pathToSegs, DesignArt, ProductArt, HangerArt, HookArt, RwDefs, FlowerArt, LogoWord, THREADS, FLOWERS, SIZES, STITCH_STYLES, BAG_ITEMS, placesFor, placeStyle, paletteFor, preloadAll, ProductStep };
+export type { Item, Design, Kind };
